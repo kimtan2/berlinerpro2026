@@ -5,6 +5,7 @@ import { levelsData } from '../lib/data';
 import { Level, LernPaket } from '../types';
 import WordList from './WordList';
 import LernenMode from './LernenMode';
+import LernenPage from './LernenPage';
 
 export default function HomeTab() {
   const [selectedLevel, setSelectedLevel] = useState<number>(0);
@@ -13,6 +14,7 @@ export default function HomeTab() {
   const [showModeSelection, setShowModeSelection] = useState(false);
   const [selectedPackageForMode, setSelectedPackageForMode] = useState<LernPaket | null>(null);
   const [packageStats, setPackageStats] = useState<Record<string, { progress: number; lastScore: number; lastMode: string; wordsPracticed: number }>>({});
+  const [lernenPage, setLernenPage] = useState<LernPaket | null>(null);
 
   const levels = [
     { level: 'A1' as Level, title: 'Anfänger', color: 'from-emerald-500 via-emerald-400 to-emerald-300', emoji: '🌱' },
@@ -30,6 +32,27 @@ export default function HomeTab() {
     return sum + Math.round((pkg.progress || 0) / 100 * pkg.words.length);
   }, 0);
   const overallProgress = totalWords > 0 ? (completedWords / totalWords) * 100 : 0;
+
+  if (lernenPage) {
+    return (
+      <LernenPage
+        lernpaket={lernenPage}
+        onBackClick={() => setLernenPage(null)}
+        onComplete={(stats) => {
+          setPackageStats(prev => ({
+            ...prev,
+            [lernenPage.id]: {
+              progress: 100,
+              lastScore: stats.score,
+              lastMode: stats.mode,
+              wordsPracticed: stats.wordsPracticed
+            }
+          }));
+          setLernenPage(null);
+        }}
+      />
+    );
+  }
 
   if (learningMode) {
     return (
@@ -122,9 +145,7 @@ export default function HomeTab() {
                       </button>
                       <button
                         className="flex-1 py-2.5 px-3 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-all active:scale-95 shadow-sm"
-                        onClick={() => {
-                          // Logic to be applied later
-                        }}
+                        onClick={() => setLernenPage(pkg)}
                       >
                         Lernen
                       </button>
@@ -190,7 +211,7 @@ export default function HomeTab() {
                 setSelectedPackage(null);
                 setLearningMode(pkg);
               }}
-              onStartQuiz={() => {}}
+              onStartQuiz={() => { }}
             />
           </div>
         </div>
